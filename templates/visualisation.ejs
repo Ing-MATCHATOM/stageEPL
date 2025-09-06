@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyse Médicale</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-box {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .chart-box:hover {
+            transform: scale(1.5);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #166088;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --danger: #dc3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .back-link {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .dropzone {
+            border: 2px dashed var(--primary);
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .dropzone:hover {
+            background-color: rgba(74, 111, 165, 0.05);
+        }
+
+        .dropzone i {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .browse-btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border: none;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        .browse-btn:hover {
+            background-color: var(--secondary);
+        }
+
+        .results {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .stat-card p {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-box h2 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .consultation-trend {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .consultation-trend img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px 0;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        #fileName {
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid, .chart-row {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .back-link {
+                position: relative;
+                left: 0;
+                top: 0;
+                transform: none;
+                margin-bottom: 15px;
+                display: inline-flex;
+            }
+            
+            header {
+                padding: 20px 0;
+            }
+        }
+        
+        .date-filter {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .filter-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .filter-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        .filter-actions {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .periode-info {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="http://localhost:3000/admin" class="back-link">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+            <h1><i class="fas fa-chart-line"></i> Analyse des Consultations Médicales</h1>
+            <p>Sélectionnez une période pour analyser les données</p>
+        </header>
+
+        <div class="date-filter">
+            <h2><i class="fas fa-calendar-alt"></i> Filtre par Période</h2>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="dateDebut">Date de début :</label>
+                    <input type="date" id="dateDebut" name="dateDebut">
+                </div>
+                <div class="filter-group">
+                    <label for="dateFin">Date de fin :</label>
+                    <input type="date" id="dateFin" name="dateFin">
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="browse-btn" id="analyzeBtn">
+                    <i class="fas fa-chart-bar"></i> Analyser la période
+                </button>
+                <button class="browse-btn" id="resetBtn" style="background-color: #6c757d; margin-left: 10px;">
+                    <i class="fas fa-undo"></i> Réinitialiser
+                </button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyse en cours...</p>
+        </div>
+
+        <div class="results" id="results">
+            <div class="periode-info" id="periodeInfo" style="display: none;">
+                <h3><i class="fas fa-calendar-check"></i> Période analysée</h3>
+                <p id="periodeText"></p>
+            </div>
+
+            <h2><i class="fas fa-chart-pie"></i> Statistiques Générales</h2>
+            <div class="stats-grid" id="basicStats"></div>
+
+            <h2><i class="fas fa-chart-bar"></i> Analyses Détailées</h2>
+            <div class="chart-row">
+                <div class="chart-box">
+                    <h2><i class="fas fa-diagnoses"></i> Top Diagnostics</h2>
+                    <div class="chart-container">
+                        <canvas id="diagnosticsChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <h2><i class="fas fa-thermometer-half"></i> Top Symptômes</h2>
+                    <div class="chart-container">
+                        <canvas id="symptomsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="consultation-trend">
+                <h2><i class="fas fa-calendar-alt"></i> Évolution des Consultations</h2>
+                <img id="consultationPlot" src="" alt="Évolution mensuelle des consultations">
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2023 Système d'Analyse Médicale - Tous droits réservés</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const dateDebut = document.getElementById('dateDebut');
+            const dateFin = document.getElementById('dateFin');
+            const resultsSection = document.getElementById('results');
+            const loadingSection = document.getElementById('loading');
+            const periodeInfo = document.getElementById('periodeInfo');
+            const periodeText = document.getElementById('periodeText');
+
+            // Variables pour stocker les instances des graphiques
+            let diagnosticsChart = null;
+            let symptomsChart = null;
+
+            // Définir la date de fin par défaut à aujourd'hui
+            const today = new Date().toISOString().split('T')[0];
+            dateFin.value = today;
+
+            // Définir la date de début par défaut à il y a 1 mois
+            const oneMonthAgo = new Date();
+            oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+            dateDebut.value = oneMonthAgo.toISOString().split('T')[0];
+
+            analyzeBtn.addEventListener('click', () => {
+                analyzeData();
+            });
+
+            resetBtn.addEventListener('click', () => {
+                // Réinitialiser aux dates par défaut
+                dateDebut.value = oneMonthAgo.toISOString().split('T')[0];
+                dateFin.value = today;
+                resultsSection.style.display = 'none';
+            });
+
+            function analyzeData() {
+                const debut = dateDebut.value;
+                const fin = dateFin.value;
+
+                if (!debut || !fin) {
+                    alert('Veuillez sélectionner une période complète');
+                    return;
+                }
+
+                if (debut > fin) {
+                    alert('La date de début doit être antérieure à la date de fin');
+                    return;
+                }
+
+                loadingSection.style.display = 'block';
+                resultsSection.style.display = 'none';
+                periodeInfo.style.display = 'none';
+                
+                // Détruire les graphiques existants avant de créer de nouveaux
+                destroyCharts();
+                
+                // Construire l'URL avec les paramètres de date
+                const url = `/analyser?date_debut=${debut}&date_fin=${fin}`;
+                
+                fetch(url, {
+                    method: 'GET'
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Erreur lors de l\'analyse');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    displayResults(data, debut, fin);
+                    loadingSection.style.display = 'none';
+                    resultsSection.style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert(error.message);
+                    loadingSection.style.display = 'none';
+                });
+            }
+
+            function destroyCharts() {
+                // Détruire les graphiques existants s'ils existent
+                if (diagnosticsChart) {
+                    diagnosticsChart.destroy();
+                    diagnosticsChart = null;
+                }
+                if (symptomsChart) {
+                    symptomsChart.destroy();
+                    symptomsChart = null;
+                }
+            }
+
+            function displayResults(data, debut, fin) {
+                // Afficher la période analysée
+                periodeInfo.style.display = 'block';
+                periodeText.textContent = `Du ${formatDate(debut)} au ${formatDate(fin)}`;
+                
+                // Afficher les statistiques de base
+                const basicStatsContainer = document.getElementById('basicStats');
+                basicStatsContainer.innerHTML = '';
+                
+                for (const [key, value] of Object.entries(data.statistiques)) {
+                    const statCard = document.createElement('div');
+                    statCard.className = 'stat-card';
+                    statCard.innerHTML = `
+                        <h3>${key}</h3>
+                        <p>${value}</p>
+                    `;
+                    basicStatsContainer.appendChild(statCard);
+                }
+
+                // Créer les graphiques
+                diagnosticsChart = createChart('diagnosticsChart', 'Diagnostics', data.top_diagnostics, 'rgba(54, 162, 235, 0.7)');
+                symptomsChart = createChart('symptomsChart', 'Symptômes', data.top_symptomes, 'rgba(255, 99, 132, 0.7)');
+
+                // Afficher le graphique des consultations
+                document.getElementById('consultationPlot').src = `data:image/png;base64,${data.courbe_consultations}`;
+                
+                // Faire défiler jusqu'aux résultats
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            function formatDate(dateStr) {
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('fr-FR');
+            }
+
+            function createChart(canvasId, label, data, bgColor) {
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                const labels = Object.keys(data);
+                const values = Object.values(data);
+                
+                // Détruire le graphique existant s'il y en a un
+                const existingChart = Chart.getChart(ctx);
+                if (existingChart) {
+                    existingChart.destroy();
+                }
+                
+                return new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: label,
+                            data: values,
+                            backgroundColor: bgColor,
+                            borderColor: bgColor.replace('0.7', '1'),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Nombre d\'occurrences'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    autoSkip: false,
+                                    maxRotation: 45,
+                                    minRotation: 45
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Analyser automatiquement au chargement de la page
+            analyzeData();
+        });
+    </script>
+</body>
+</html>

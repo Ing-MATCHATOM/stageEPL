@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedSoft - Demandes d'inscription</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo span {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1f2f6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            color: #6a11cb;
+        }
+        
+        .dashboard-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .menu-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid #6a11cb;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .menu-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .menu-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #f0f4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6a11cb;
+            font-size: 18px;
+        }
+        
+        .menu-title {
+            font-weight: 600;
+            font-size: 18px;
+            color: #2c3e50;
+        }
+        
+        .menu-description {
+            color: #6c757d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .menu-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: #6a11cb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin-top: auto;
+            width: fit-content;
+        }
+        
+        .menu-link:hover {
+            background: #5a0fb8;
+            transform: translateY(-2px);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f1f2f6;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .action-links {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .accept {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .accept:hover {
+            background-color: #c3e6cb;
+            transform: translateY(-2px);
+        }
+        
+        .reject {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .reject:hover {
+            background-color: #f1b0b7;
+            transform: translateY(-2px);
+        }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+            text-align: center;
+            min-width: 80px;
+        }
+        
+        .pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .accepted {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 25px;
+            color: #2575fc;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 15px;
+            border-radius: 6px;
+            background-color: #f0f4ff;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link:hover {
+            background-color: #e2e8ff;
+            transform: translateY(-2px);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: #ced4da;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .admin-info {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+            
+            .dashboard-menu {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .action-links {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span>M</span>
+                <h1>MedSoft Admin</h1>
+            </div>
+            <div class="admin-info">
+                <div class="admin-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <span>Administrateur</span>
+                <a href="/accueil" class="nav-link">
+                    <i class="fas fa-home"></i> Accueil
+                </a>
+            </div>
+        </header>
+        
+        <div class="content">
+            <h2><i class="fas fa-user-plus"></i> Demandes d'inscription</h2>
+            
+            <!-- Menu du tableau de bord -->
+            <div class="dashboard-menu">
+                <div class="menu-card">
+                    <div class="menu-header">
+                        <div class="menu-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="menu-title">Analyse des données</div>
+                    </div>
+                    <p class="menu-description">
+                        Consultez les statistiques et analyses des données médicales, visualisez les tendances et générez des rapports détaillés.
+                    </p>
+                    <a href="/analyse" class="menu-link">
+                        <i class="fas fa-arrow-right"></i> Accéder aux analyses
+                    </a>
+
+                </div>
+                
+                <div class="menu-card">
+                    <div class="menu-header">
+                        <div class="menu-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <div class="menu-title">Gestion des relations</div>
+                    </div>
+                    <p class="menu-description">
+                        Gérez les relations avec les patients et le personnel médical, suivez les communications et planifiez les rendez-vous.
+                    </p>
+                    <a href="/extraction" class="menu-link">
+                        <i class="fas fa-arrow-right"></i> Gérer les relations
+                    </a>
+                </div>
+                
+                <div class="menu-card">
+                    <div class="menu-header">
+                        <div class="menu-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="menu-title">Demandes d'inscription</div>
+                    </div>
+                    <p class="menu-description">
+                        Gérez les nouvelles demandes d'inscription, acceptez ou rejetez les demandes après vérification.
+                    </p>
+                    <a href="/admin/inscriptions" class="menu-link">
+                        <i class="fas fa-arrow-right"></i> Voir les demandes
+                    </a>
+                </div>
+            </div>
+            
+            <% if (inscriptions.length > 0) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Email</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% inscriptions.forEach(ins => { %>
+                            <tr>
+                                <td><%= ins.nom %></td>
+                                <td><%= ins.prenom %></td>
+                                <td><%= ins.email %></td>
+                                <td>
+                                    <span class="status <%= ins.statut %>">
+                                        <%= ins.statut %>
+                                    </span>
+                                </td>
+                                <td class="action-links">
+                                    <a href="/admin/accepter/<%= ins.id %>" class="accept">
+                                        <i class="fas fa-check"></i> Accepter
+                                    </a>
+                                    <a href="/admin/rejeter/<%= ins.id %>" class="reject">
+                                        <i class="fas fa-times"></i> Rejeter
+                                    </a>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <h3>Aucune demande d'inscription</h3>
+                    <p>Il n'y a actuellement aucune demande d'inscription en attente.</p>
+                </div>
+            <% } %>
+            
+            <a href="/admin" class="back-link">
+                <i class="fas fa-arrow-left"></i> Retour au tableau de bord
+            </a>
+        </div>
+    </div>
+</body>
+</html>

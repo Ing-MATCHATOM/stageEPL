@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Patients - Liste</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c6aa0;
+            --secondary: #e8f1f8;
+            --accent: #ff6b6b;
+            --text: #333;
+            --light: #f8f9fa;
+            --border: #dee2e6;
+            --success: #28a745;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            overflow: hidden;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        h1 {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #235a8c;
+            transform: translateY(-2px);
+        }
+        
+        .btn-export {
+            background: var(--success);
+        }
+        
+        .btn-export:hover {
+            background: #218838;
+        }
+        
+        .btn-back {
+            background: #6c757d;
+        }
+        
+        .btn-back:hover {
+            background: #5a6268;
+        }
+        
+        .filters {
+            background: var(--secondary);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .filters h2 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: var(--primary);
+        }
+        
+        .filter-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input, select {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        
+        button[type="submit"] {
+            align-self: flex-end;
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        
+        button[type="submit"]:hover {
+            background: #235a8c;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:nth-child(even) {
+            background-color: var(--secondary);
+        }
+        
+        tr:hover {
+            background-color: #e2e8f0;
+        }
+        
+        .important-yes {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        .important-no {
+            color: #6c757d;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-users-medical"></i> Gestion des Patients</h1>
+            <div class="actions">
+                <a href="/export-all" class="btn btn-export"><i class="fas fa-download"></i> Exporter tous</a>
+                <a href="/accueil" class="btn btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
+            </div>
+        </header>
+
+        <section class="filters">
+            <h2><i class="fas fa-filter"></i> Filtres de recherche</h2>
+            <form method="GET" action="/patients" class="filter-form">
+                <div class="form-group">
+                    <label for="nom">Nom du patient</label>
+                    <input type="text" id="nom" name="nom" placeholder="Rechercher par nom">
+                </div>
+                
+                <div class="form-group">
+                    <label for="important">Statut important</label>
+                    <select id="important" name="important">
+                        <option value="">Tous les statuts</option>
+                        <option value="oui">Oui</option>
+                        <option value="non">Non</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="date">Date de consultation</label>
+                    <input type="date" id="date" name="date">
+                </div>
+                
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button type="submit"><i class="fas fa-search"></i> Appliquer les filtres</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Prénoms</th>
+                        <th>Sexe</th>
+                        <th>Date consultation</th>
+                        <th>Âge</th>
+                        <th>Motif</th>
+                        <th>Diagnostic</th>
+                        <th>Important</th>
+                        <th>Prescription</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% patients.forEach(p => { %>
+                        <tr>
+                            <td><%= p.nom %></td>
+                            <td><%= p.prenoms %></td>
+                            <td><%= p.sexe %></td>
+                            <td>
+                                <% if (p.date_consultation) { %>
+                                    <%= new Date(p.date_consultation).toLocaleDateString('fr-FR') %>
+                                <% } else { %>
+                                    Non définie
+                                <% } %>
+                            </td>
+                            <td><%= p.age %></td>
+                            <td><%= p.motif %></td>
+                            <td><%= p.diagnostic %></td>
+                            <td>
+                                <% if (p.important === 'oui') { %>
+                                    <span class="important-yes"><i class="fas fa-exclamation-circle"></i> Oui</span>
+                                <% } else { %>
+                                    <span class="important-no">Non</span>
+                                <% } %>
+                            </td>
+                            <td><%= p.prescription %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </section>
+
+        <footer>
+            <p>Système de gestion des patients</p>
+        </footer>
+    </div>
+</body>
+</html>
