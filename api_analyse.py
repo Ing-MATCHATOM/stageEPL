@@ -70,27 +70,57 @@ def fetch_patients_data(date_debut=None, date_fin=None):
             connection.close()
 
 def basic_statistics(df):
-    """Calcule les statistiques de base du DataFrame."""
+    """Calcule les statistiques de base du DataFrame avec normalisation."""
     if df is None or df.empty:
         return {}
-    
-    # Gestion des valeurs manquantes
-    df['Sexe'] = df['Sexe'].fillna('Inconnu')
-    df['important'] = df['important'].fillna(0)
-    
+
+    # Normaliser Sexe
+    df['Sexe'] = (
+        df['Sexe']
+        .astype(str)
+        .str.strip()
+        .str.upper()
+        .replace({
+            'MASCULIN': 'M',
+            'FEMININ': 'F',
+            'H': 'M',
+            'F': 'F'
+        })
+    )
+
+    # Normaliser important
+    df['important'] = (
+        df['important']
+        .astype(str)
+        .str.strip()
+        .str.lower()
+        .replace({
+            '1': 'oui',
+            '0': 'non',
+            'true': 'oui',
+            'false': 'non',
+            'vrai': 'oui',
+            'faux': 'non'
+        })
+    )
+
+    # Normaliser âge (forcer en numérique)
+    df['age'] = pd.to_numeric(df['age'], errors='coerce')
+
     stats = {
         "Nombre total de consultations": len(df),
         "Période analysée": f"{df['date_consultation'].min()} au {df['date_consultation'].max()}",
-        "Âge moyen": f"{df['age'].mean():.1f} ans",
-        "Âge minimum": f"{df['age'].min()} ans",
-        "Âge maximum": f"{df['age'].max()} ans",
+        "Âge moyen": f"{df['age'].mean():.1f} ans" if df['age'].notna().any() else "Non disponible",
+        "Âge minimum": f"{df['age'].min()} ans" if df['age'].notna().any() else "Non disponible",
+        "Âge maximum": f"{df['age'].max()} ans" if df['age'].notna().any() else "Non disponible",
         "Nombre d'hommes": len(df[df['Sexe'] == 'M']),
         "Nombre de femmes": len(df[df['Sexe'] == 'F']),
-        "Sexe non spécifié": len(df[df['Sexe'].isin(['Inconnu', '']) | df['Sexe'].isna()]),
+        "Sexe non spécifié": len(df[~df['Sexe'].isin(['M', 'F'])]),
         "Cas importants": len(df[df['important'] == "oui"]),
         "Cas non importants": len(df[df['important'] == "non"])
     }
     return stats
+
 
 def top_diagnostics(df, top_n=10):
     """Retourne les diagnostics les plus fréquents."""
@@ -118,20 +148,23 @@ def top_symptoms(df, top_n=10):
     return symptoms.value_counts().head(top_n).to_dict()
 
 def monthly_consultations_plot(df):
-    """Génère un graphique d'évolution mensuelle des consultations."""
+    """Génère un graphique d'évolution mensuelle des consultations avec dates normalisées."""
     if df is None or df.empty:
         return ""
-    
+
     try:
+        # Normaliser les dates
         df['date_dt'] = pd.to_datetime(df['date_consultation'], errors='coerce')
         df = df.dropna(subset=['date_dt'])
-        
+
         if df.empty:
             return ""
-            
+
+        # Regrouper par mois
         df = df.set_index('date_dt').sort_index()
         monthly = df.resample('M').size()
 
+        # Plot
         fig, ax = plt.subplots(figsize=(12, 6))
         monthly.plot(kind='line', marker='o', ax=ax, color='#4a6fa5', linewidth=2)
         plt.title("Évolution Mensuelle des Consultations", fontsize=16, pad=20)
@@ -192,5 +225,6 @@ def analyser():
         return jsonify({'error': f"Erreur lors du traitement: {str(e)}"}), 500
 
 if __name__ == "__main__":
-    print("Démarrage de l'API Flask...")
-    app.run(host="0.0.0.0", port=8000, debug=True)
+    from waitress import serve
+    print("Démarrage de l'API Flask avec Waitress (Production)...")
+    serve(app, host="127.0.0.1", port=8000)

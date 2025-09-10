@@ -34,12 +34,37 @@
             border-radius: 10px;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
             margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 1px solid #ddd;
+        }
+        
+        .back-button:hover {
+            background: #e9ecef;
+            transform: translateY(-50%) translateX(-3px);
         }
         
         .logo {
             display: flex;
             align-items: center;
             gap: 15px;
+            margin: 0 auto;
         }
         
         .logo-icon {
@@ -63,6 +88,12 @@
         .user-info {
             display: flex;
             align-items: center;
+            gap: 15px;
+        }
+        
+        .user-details {
+            display: flex;
+            align-items: center;
             gap: 10px;
         }
         
@@ -78,6 +109,25 @@
             font-weight: bold;
         }
         
+        .logout-btn {
+            padding: 8px 15px;
+            background: #fff1f0;
+            color: #d9363e;
+            border: 1px solid #ffccc7;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background: #ffccc7;
+            transform: translateY(-2px);
+        }
+        
         .main-content {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -87,6 +137,12 @@
         @media (max-width: 900px) {
             .main-content {
                 grid-template-columns: 1fr;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-end;
             }
         }
         
@@ -283,15 +339,31 @@
 <body>
     <div class="container">
         <header>
+            <a href="/accueil" class="back-button">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
             <div class="logo">
                 <div class="logo-icon">M</div>
                 <div class="logo-text">MedSoft - Patients</div>
             </div>
             <div class="user-info">
-                <div class="user-avatar">
-                    <i class="fas fa-user-md"></i>
+                <div class="user-details">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <span>
+                        <% if (typeof utilisateur !== 'undefined' && utilisateur) { %>
+                            Dr. <%= utilisateur.email %>
+                        <% } else { %>
+                            Utilisateur non connecté
+                        <% } %>
+                    </span>
                 </div>
-                <span>Dr. Martin</span>
+                <% if (typeof utilisateur !== 'undefined' && utilisateur) { %>
+                    <a href="/logout" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a>
+                <% } %>
             </div>
         </header>
         

@@ -35,6 +35,11 @@ app.use(session({
     cookie: { secure: false }
 }));
 
+app.use((req, res, next) => {
+    res.locals.utilisateur = req.session.utilisateur || null;
+    next();
+});
+
 // ---------------- EJS ----------------
 app.set('view engine', 'ejs');
 app.set('views', 'bd'); // Dossier de tes vues EJS
@@ -111,6 +116,7 @@ app.post('/login', (req, res) => {
             if (results.length > 0) {
                 // 👉 Ici on demande aussi le mot de passe, car compte déjà créé
                 const user = results[0];
+                console.log('User object from DB:', user);
                 const match = await bcrypt.compare(password, user.mot_de_passe);
                 if (!match) return res.send('Mot de passe incorrect');
 
@@ -202,7 +208,7 @@ app.post('/create-account', async (req, res) => {
     });
 });
 
-app.get('/accueil', (req, res) => {
+app.get('/accueil',verifierAuthentification, (req, res) => {
     req.getConnection((err, conn) => {
         if (err) throw err;
         conn.query('SELECT * FROM patients ORDER BY created_at DESC LIMIT 5', (error, patients) => {
@@ -222,7 +228,7 @@ app.get('/accueil', (req, res) => {
     });
 });
 
-app.post('/patients', (req, res) => {
+app.post('/patients',(req, res) => {
     const { nom, prenoms, sexe, date_consultation, age, motif, diagnostic, important, prescription } = req.body;
 
     req.getConnection((err, conn) => {
@@ -239,7 +245,7 @@ app.post('/patients', (req, res) => {
 });
 
 // Export des 5 derniers patients en XLSX
-app.get('/export-last5', (req, res) => {
+app.get('/export-last5', verifierAuthentification,(req, res) => {
     req.getConnection((err, conn) => {
         if (err) throw err;
         conn.query('SELECT * FROM patients ORDER BY created_at DESC LIMIT 5', async (error, patients) => {
@@ -273,7 +279,7 @@ app.get('/export-last5', (req, res) => {
 });
 
 // Page tous les patients avec filtres
-app.get('/patients', (req, res) => {
+app.get('/patients', verifierAuthentification,(req, res) => {
     const { nom, important, date } = req.query;
     let sql = "SELECT * FROM patients WHERE 1=1";
     let params = [];
@@ -300,7 +306,7 @@ app.get('/patients', (req, res) => {
     });
 });
 
-app.get('/export-all', (req, res) => {
+app.get('/export-all',verifierAuthentification, (req, res) => {
     req.getConnection((err, conn) => {
         if (err) throw err;
         conn.query('SELECT * FROM patients', async (error, patients) => {
@@ -334,11 +340,11 @@ app.get('/export-all', (req, res) => {
 });
 
 
-app.get('/analyse', (req, res) => {
+app.get('/analyse',verifierAuthentification, (req, res) => {
     res.redirect('http://127.0.0.1:8000/');
 });
 
-app.get("/extraction", (req, res) => {
+app.get("/extraction",verifierAuthentification, (req, res) => {
   res.render("extraction", { message: null });
 });
 
