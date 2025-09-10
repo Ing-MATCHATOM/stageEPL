@@ -1,0 +1,62 @@
+====================================================
+            NOTICE D’UTILISATION DE L’APPLICATION
+====================================================
+
+1. INTRODUCTION
+---------------
+Cette application a pour objectif de faciliter la gestion et l’analyse des informations médicales des patients.
+Elle permet d’enregistrer de nouveaux patients, de consulter les données, d’exporter des listes et d’accéder
+à des modules d’analyse.
+
+2. CONDITIONS PRÉALABLES
+-------------------------
+- Avoir Node.js et MySQL installés.
+- Avoir Python (avec FastAPI et Uvicorn) pour l’API d’extraction.
+- Démarrer la base de données MySQL avec les tables prévues.
+- Lancer le serveur Node.js avec la commande : 
+    > node app.js
+- Lancer l’API Python avec la commande :
+    > uvicorn api:app --reload --port 8001
+
+3. AUTHENTIFICATION
+-------------------
+- Les utilisateurs doivent se connecter avec leur adresse e-mail et leur mot de passe.
+- L’administrateur dispose d’un accès privilégié pour gérer les inscriptions et visualiser les journaux de connexion.
+
+4. PRINCIPALES FONCTIONNALITÉS
+-------------------------------
+- Page d’accueil :
+  Affiche les 5 derniers patients inscrits, avec possibilité d’exporter en Excel.
+- Inscriptions :
+  Permet à un candidat de soumettre une demande d’inscription (validée ou rejetée par l’administrateur).
+- Gestion des patients :
+  Liste complète des patients avec options de recherche et de filtrage (par nom, date, diagnostic, etc.).
+- Export :
+  Possibilité d’exporter les données patients en format Excel (.xlsx).
+- Analyse (API Python) :
+  Envoi d’un fichier médical (PDF, Word, image ou audio) pour extraire automatiquement des informations
+  (motif, diagnostic, prescription, etc.).
+- Statistiques :
+  Affiche le nombre de consultations, les maladies et symptômes fréquents, et permet d’analyser une période donnée.
+
+5. INTERFACES UTILISATEURS
+---------------------------
+- Utilisateur simple :
+  Peut s’inscrire, se connecter, consulter et exporter ses propres informations.
+- Administrateur :
+  Accède à toutes les inscriptions, décide d’accepter ou de rejeter une demande, et gère les patients.
+
+6. MESSAGES D’ERREUR COURANTS
+------------------------------
+- "Mot de passe incorrect" → vérifier les identifiants de connexion.
+- "Erreur de connexion au serveur" → vérifier que Node.js et l’API Python sont bien lancés.
+- "Compte existe déjà" → l’e-mail est déjà enregistré dans la base de données.
+
+7. PERSPECTIVES
+---------------
+- Intégration d’une heatmap interactive pour visualiser les relations entre maladies et symptômes.
+- Ajout d’outils d’analyse plus avancés (graphiques, prédictions).
+
+====================================================
+Fin de la notice
+====================================================

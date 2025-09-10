@@ -1,0 +1,10 @@
+Nom : Abalo
+Prénom : Jean
+Sexe : Homme
+Age : 45 ans
+Date de consultation : 12/09/2025
+Motif de consultation : Douleur abdominale
+Diagnostic : Appendicite aiguë
+Cas important : oui
+Prescription : Antibiotiques
+
